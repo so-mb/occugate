@@ -1,0 +1,1 @@
+"""Occugate domain models."""
