@@ -77,15 +77,24 @@ def build_demo_data(rows: object) -> tuple[dict[str, User], dict[str, Employee]]
 
     Assign a fictional health record to each employee in row order and
     derive requester accounts from the resulting company structure. Raise
-    ``ValueError`` for invalid employee fields.
+    ``ValueError`` for invalid input or duplicate employee IDs.
     """
     if not isinstance(rows, list) or not rows:
         raise ValueError("Expected a non-empty list of employee rows.")
 
     employees = {}
-    for index, row in enumerate(rows):
-        record = DEMO_HEALTH_RECORDS[index % len(DEMO_HEALTH_RECORDS)]
-        employee = _parse_employee(row, record)
+    for row_number, row in enumerate(rows, start=1):
+        if not isinstance(row, dict):
+            raise ValueError(f"Employee row {row_number} must be a JSON object.")
+        health_record = DEMO_HEALTH_RECORDS[(row_number - 1) % len(DEMO_HEALTH_RECORDS)]
+        try:
+            employee = _parse_employee(row, health_record)
+        except ValueError as error:
+            raise ValueError(f"Invalid employee row {row_number}. {error}") from error
+        if employee.employee_id in employees:
+            raise ValueError(
+                f"Employee row {row_number} repeats employee ID {employee.employee_id!r}."
+            )
         employees[employee.employee_id] = employee
 
     return _build_users(employees), employees
