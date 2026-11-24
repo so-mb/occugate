@@ -102,16 +102,16 @@ def find_scenario_request(
 ) -> AccessRequest:
     """Return the first request whose policy decision matches the preset.
 
-    Search in input order so a dataset yields a consistent example.
+    Search in sorted ID order so a dataset yields a consistent example.
     Checking candidates leaves the audit trail untouched. Raise ``ValueError``
     if the dataset contains no matching request.
     """
     engine = AccessControlEngine(users, employees)
     employee_ids: tuple[str | None, ...] = (None,)
     if scenario.resource is not ResourceType.AUDIT_LOG:
-        employee_ids = tuple(employees)
+        employee_ids = tuple(sorted(employees))
 
-    for requester_id in users:
+    for requester_id in sorted(users):
         if users[requester_id].role is not scenario.role:
             continue
         for employee_id in employee_ids:
@@ -122,3 +122,5 @@ def find_scenario_request(
                 return request
 
     raise ValueError(f'The current dataset has no match for "{scenario.label}".')
+
+
