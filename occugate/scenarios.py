@@ -3,6 +3,7 @@
 from collections.abc import Mapping
 from dataclasses import dataclass
 
+import numpy as np
 
 from .models import AccessRequest, Employee, Purpose, ResourceType, Role, User
 from .policy import AccessControlEngine
@@ -124,3 +125,47 @@ def find_scenario_request(
     raise ValueError(f'The current dataset has no match for "{scenario.label}".')
 
 
+def generate_requests(
+    users: Mapping[str, User],
+    employees: Mapping[str, Employee],
+    *,
+    count: int,
+    seed: int,
+) -> list[AccessRequest]:
+    """Generate requests from the active participants without submitting them.
+
+    The same seed, count, and participant IDs yield the same request sequence.
+    A zero count returns an empty list. A positive count requires requesters
+    and can generate audit-only requests if the dataset has no employees.
+    Raise ``ValueError`` for negative counts or missing required participants.
+    """
+    if count < 0:
+        raise ValueError("The request count must be zero or greater.")
+    if count == 0:
+        return []
+    if not users:
+        raise ValueError("The current dataset has no requesters.")
+
+    rng = np.random.default_rng(seed)
+    requester_ids = tuple(sorted(users))
+    employee_ids = tuple(sorted(employees))
+    request_types = [(ResourceType.AUDIT_LOG, Purpose.AUDIT_REVIEW)]
+    if employee_ids:
+        request_types.extend(
+            [
+                (ResourceType.HEALTH_RECORD, Purpose.SELF_ACCESS),
+                (ResourceType.HEALTH_RECORD, Purpose.OCCUPATIONAL_CARE),
+                (ResourceType.CERTIFICATE, Purpose.ATTENDANCE_VERIFICATION),
+            ]
+        )
+
+    requests = []
+    for _ in range(count):
+        requester_id = requester_ids[rng.integers(len(requester_ids))]
+        resource, purpose = request_types[rng.integers(len(request_types))]
+        employee_id = None
+        if resource is not ResourceType.AUDIT_LOG:
+            employee_id = employee_ids[rng.integers(len(employee_ids))]
+        requests.append(AccessRequest(requester_id, resource, purpose, employee_id))
+
+    return requests
