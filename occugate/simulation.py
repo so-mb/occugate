@@ -5,6 +5,7 @@ from collections.abc import Mapping
 from dataclasses import asdict, dataclass, fields
 from datetime import datetime, timezone
 from io import StringIO
+from typing import TYPE_CHECKING
 
 from .models import (
     AccessDecision,
@@ -19,6 +20,9 @@ from .models import (
     User,
 )
 from .policy import AccessControlEngine
+
+if TYPE_CHECKING:
+    from .analytics import AuditSummary
 
 
 @dataclass(frozen=True)
@@ -96,6 +100,12 @@ class Simulation:
         if request.resource is ResourceType.CERTIFICATE:
             return SubmissionResult(decision, employee.certificate)
         return SubmissionResult(decision, employee.health_record)
+
+    def summarize_audit(self) -> "AuditSummary":
+        """Return outcome and denial-reason counts for the current audit trail."""
+        from .analytics import summarize_audit
+
+        return summarize_audit(tuple(self._audit_entries))
 
     def _record_attempt(self, request: AccessRequest, decision: AccessDecision) -> None:
         """Append a UTC audit entry using registered IDs and recognized choices."""
