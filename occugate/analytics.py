@@ -39,12 +39,13 @@ class AuditSummary:
 
 def summarize_audit(entries: Iterable["AuditEntry"]) -> AuditSummary:
     """Count decisions and group denied requests by reason code."""
-    rows = list(entries)
-    outcomes = pd.Series([row.outcome for row in rows], dtype=str)
-    reasons = pd.Series(
-        [row.reason_code for row in rows if row.outcome == DecisionOutcome.DENY.value],
-        dtype=str,
+    events = pd.DataFrame(
+        ((entry.outcome, entry.reason_code) for entry in entries),
+        columns=["outcome", "reason_code"],
     )
-    labels = [result.value for result in DecisionOutcome]
-    counts = outcomes.value_counts().reindex(labels, fill_value=0)
-    return AuditSummary(counts, reasons.value_counts())
+    outcomes = [outcome.value for outcome in DecisionOutcome]
+    outcome_counts = events["outcome"].value_counts().reindex(outcomes, fill_value=0)
+    denied = events.loc[events["outcome"] == DecisionOutcome.DENY.value, "reason_code"]
+    return AuditSummary(outcome_counts, denied.value_counts())
+
+
