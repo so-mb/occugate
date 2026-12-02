@@ -1,12 +1,41 @@
 """Load synthetic employee data and build the simulation's local accounts."""
 
 import json
+from collections.abc import Callable
+from dataclasses import dataclass, replace
 from datetime import date
 from pathlib import Path
+from typing import Literal
+
+import requests
+from requests.exceptions import JSONDecodeError, RequestException, Timeout
+
 from .models import Employee, HealthRecord, PreventiveCareCertificate, Role, User
 
 
 DEMO_DATA_PATH = Path(__file__).resolve().parent.parent / "data" / "demo.json"
+MOCKAROO_URL = "https://api.mockaroo.com/api/generate.json"
+EMPLOYEES_PER_DEPARTMENT = 25
+MOCKAROO_REQUESTER_ROWS = 7
+MOCKAROO_FIELDS = [
+    {"name": "employee_id", "type": "Row Number", "formula": 'concat("E-", this)'},
+    {"name": "name", "type": "Full Name"},
+    {"name": "organization_code", "type": "Custom List", "values": ["ORG-A"]},
+    {
+        "name": "department_code",
+        "type": "Row Number",
+        "formula": f'if this <= {EMPLOYEES_PER_DEPARTMENT} then "DEPT-A" else "DEPT-B" end',
+    },
+    {
+        "name": "certificate_date",
+        "type": "Datetime",
+        "min": "1/1/2026",
+        "max": "12/31/2026",
+        "format": "%Y-%m-%d",
+    },
+    {"name": "certificate_released", "type": "Boolean"},
+]
+
 # Fictional cases used to populate the demo health records locally.
 DEMO_HEALTH_RECORDS = (
     HealthRecord(
@@ -58,6 +87,127 @@ DEMO_HEALTH_RECORDS = (
         "The employee reports hoarseness and vocal fatigue after consecutive days of leading training sessions. Their voice improves after a weekend away from work.",
     ),
 )
+
+
+@dataclass(frozen=True)
+class SessionData:
+    """The active dataset, with users and employees indexed by their IDs.
+
+    The source identifies the data actually loaded. A fallback reason, when
+    present, explains why the bundled dataset was selected.
+    """
+
+    users: dict[str, User]
+    employees: dict[str, Employee]
+    source: Literal["mockaroo", "bundled"]
+    fallback_reason: str | None = None
+
+
+class MockarooRequestError(Exception):
+    """A Mockaroo request failure with a reason safe to display in the app."""
+
+
+def load_mockaroo_data(api_key: str) -> SessionData:
+    """Fetch employee rows and a final block of names for other requesters.
+
+    Build the policy relationships and fictional health records locally. The
+    final rows supply display names for the non-employee requester accounts.
+    Raise ``MockarooRequestError`` for request failures and ``ValueError``
+    for data that cannot be used to build the sample.
+    """
+    rows = _fetch_mockaroo_rows(api_key)
+    if not isinstance(rows, list) or len(rows) <= MOCKAROO_REQUESTER_ROWS:
+        raise ValueError("Missing employee or requester rows.")
+    users, employees = build_demo_data(rows[:-MOCKAROO_REQUESTER_ROWS])
+    names = []
+    for row in rows[-MOCKAROO_REQUESTER_ROWS:]:
+        if not isinstance(row, dict):
+            raise ValueError("Invalid requester row.")
+        names.append(_required_text(row, "name"))
+    requesters = [user for user in users.values() if user.role is not Role.EMPLOYEE]
+    if len(requesters) > len(names):
+        raise ValueError("Too few requester names.")
+    for user, name in zip(requesters, names):
+        users[user.user_id] = replace(user, name=name)
+    return SessionData(users, employees, "mockaroo")
+
+
+def load_session_data(
+    api_key: str | None,
+    *,
+    load_mockaroo: Callable[[str], SessionData] = load_mockaroo_data,
+) -> SessionData:
+    """Choose a single dataset and report the source that was loaded.
+
+    Call the supplied loader once when a key is available. The caller can
+    supply a cached loader. A missing key, failed request, or invalid sample
+    selects the bundled dataset with a reason suitable for the status tooltip.
+    """
+    key = (api_key or "").strip()
+    if key:
+        try:
+            return load_mockaroo(key)
+        except MockarooRequestError as error:
+            reason = str(error)
+        except ValueError:
+            reason = "Mockaroo returned invalid employee data."
+    else:
+        reason = "Mockaroo API key missing."
+
+    users, employees = load_demo_data()
+    return SessionData(users, employees, "bundled", reason)
+
+
+def _fetch_mockaroo_rows(api_key: str) -> object:
+    """Request a JSON sample and map provider failures to display-safe reasons.
+
+    Send the key in the request header and return the decoded body for
+    separate validation of the rows.
+    """
+    try:
+        response = requests.post(
+            MOCKAROO_URL,
+            params={
+                "count": 2 * EMPLOYEES_PER_DEPARTMENT + MOCKAROO_REQUESTER_ROWS,
+                "array": "true",
+            },
+            headers={"X-API-Key": api_key},
+            json=MOCKAROO_FIELDS,
+            timeout=5,
+            allow_redirects=False,
+        )
+    except Timeout as error:
+        raise MockarooRequestError("Mockaroo request timed out.") from error
+    except RequestException as error:
+        raise MockarooRequestError("Could not reach Mockaroo.") from error
+
+    status = response.status_code
+    if status == 429:
+        raise MockarooRequestError("Mockaroo rate limit reached.")
+
+    try:
+        rows = response.json()
+    except JSONDecodeError:
+        rows = None
+
+    # Mockaroo can also report a quota or key error in its JSON response.
+    provider_error = rows.get("error") if isinstance(rows, dict) else None
+    if isinstance(provider_error, str):
+        message = provider_error.casefold()
+        if any(
+            term in message
+            for term in ("rate limit", "limited", "daily limit", "quota")
+        ):
+            raise MockarooRequestError("Mockaroo rate limit reached.")
+        if "invalid api key" in message:
+            raise MockarooRequestError("Mockaroo rejected the API key.")
+
+    if status in (401, 403):
+        raise MockarooRequestError("Mockaroo rejected the API key.")
+    if status != 200:
+        raise MockarooRequestError(f"Mockaroo request failed (HTTP {status}).")
+
+    return rows
 
 
 def load_demo_data(
