@@ -1,0 +1,25 @@
+<div class="occugate-guide">
+  <aside class="guide-sidebar" data-menu-open="false">
+    <button
+      class="guide-button guide-menu-toggle"
+      type="button"
+      aria-controls="guide-navigation"
+      aria-expanded="false">
+      Sections
+    </button>
+    <nav id="guide-navigation" aria-label="Documentation sections">
+      <p class="guide-nav-title">User guide</p>
+      $navigation
+    </nav>
+  </aside>
+
+  <article class="guide-article" aria-labelledby="guide-title">
+    <div class="guide-header">
+      $title
+      <button class="guide-button guide-print" type="button">
+        Print / Save as PDF
+      </button>
+    </div>
+    $sections
+  </article>
+</div>

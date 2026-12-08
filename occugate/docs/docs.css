@@ -1,0 +1,339 @@
+.occugate-guide {
+    --guide-ink: #18302f;
+    --guide-muted: #4a6360;
+    --guide-accent: #176a63;
+    --guide-border: #d3e2df;
+    --guide-surface: #f1f6f5;
+    display: grid;
+    grid-template-columns: minmax(12rem, 14rem) minmax(0, 48rem);
+    align-items: start;
+    gap: clamp(1.5rem, 4vw, 4rem);
+    max-width: 67rem;
+    /* Match the top inset of the simulator's Streamlit title. */
+    padding-block-start: 1.25rem;
+    color: var(--guide-ink);
+}
+
+.occugate-guide .guide-sidebar {
+    position: sticky;
+    top: 4.5rem;
+    max-height: calc(100dvh - 5.5rem);
+    overflow: auto;
+    border: 1px solid var(--guide-border);
+    border-radius: .75rem;
+    background: var(--guide-surface);
+}
+
+.occugate-guide nav {
+    padding: .8rem;
+    font-size: .94rem;
+    line-height: 1.4;
+}
+
+.occugate-guide .guide-nav-title {
+    margin: 0 0 .45rem;
+    padding: .35rem .55rem;
+    color: var(--guide-muted);
+    font-size: .85rem;
+    font-weight: 650;
+}
+
+.occugate-guide nav a,
+.occugate-guide summary {
+    display: block;
+    padding: .5rem .55rem;
+    border-radius: .35rem;
+    color: inherit;
+    text-decoration: none;
+}
+
+.occugate-guide summary {
+    display: list-item;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.occugate-guide nav a:hover,
+.occugate-guide summary:hover {
+    background: #e4efed;
+}
+
+.occugate-guide nav a[aria-current="location"],
+.occugate-guide details:not([open]):has(a[aria-current="location"])>summary {
+    background: #d9eae7;
+    color: #145650;
+    font-weight: 650;
+}
+
+.occugate-guide nav ul {
+    margin: .15rem 0 .35rem .95rem;
+    padding: 0 0 0 .35rem;
+    border-inline-start: 1px solid var(--guide-border);
+    list-style: none;
+}
+
+.occugate-guide .guide-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem 1rem;
+    margin-bottom: 1.2rem;
+}
+
+.occugate-guide h1,
+.occugate-guide h2,
+.occugate-guide h3 {
+    color: var(--guide-ink);
+    font-weight: 700;
+    line-height: 1.2;
+    scroll-margin-top: 5rem;
+}
+
+.occugate-guide h1 {
+    margin: 0;
+    font-size: clamp(1.85rem, 3vw, 2.45rem);
+    letter-spacing: -.025em;
+}
+
+.occugate-guide h2 {
+    margin: 0 0 .7rem;
+    font-size: 1.52rem;
+}
+
+.occugate-guide h3 {
+    margin: 1.1rem 0 .45rem;
+    font-size: 1.13rem;
+}
+
+.occugate-guide p {
+    margin: 0 0 .7rem;
+}
+
+.occugate-guide ol {
+    margin: 0 0 .7rem;
+    padding-left: 1.3rem;
+}
+
+.occugate-guide ol li+li {
+    margin-top: .2rem;
+}
+
+.occugate-guide .guide-article {
+    min-width: 0;
+    line-height: 1.58;
+}
+
+.occugate-guide .guide-section {
+    margin-bottom: 1.65rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--guide-border);
+}
+
+.occugate-guide .guide-section:last-child {
+    border-bottom: 0;
+    margin-bottom: 0;
+}
+
+.occugate-guide .guide-button {
+    padding: .45rem .8rem;
+    border: 1px solid var(--guide-accent);
+    border-radius: .5rem;
+    background: #fff;
+    color: var(--guide-accent);
+    font: inherit;
+    font-size: .9rem;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.occugate-guide .guide-button:hover {
+    background: var(--guide-surface);
+}
+
+.occugate-guide :is(a, summary, button):focus-visible {
+    outline: 2px solid var(--guide-accent);
+    outline-offset: 2px;
+}
+
+.occugate-guide .guide-menu-toggle {
+    display: none;
+}
+
+.occugate-guide code {
+    font: .9em/1.45 ui-monospace, SFMono-Regular, Consolas, monospace;
+    color: #204f49;
+    overflow-wrap: anywhere;
+}
+
+.occugate-guide pre {
+    margin: 0 0 .85rem;
+    padding: .7rem .85rem;
+    border: 1px solid var(--guide-border);
+    border-radius: .5rem;
+    background: var(--guide-surface);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.occugate-guide p:has(> img:only-child) {
+    margin: .7rem 0 .35rem;
+}
+
+.occugate-guide .guide-article img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--guide-border);
+    border-radius: .45rem;
+}
+
+.occugate-guide p:has(> img:only-child)+p>em:only-child {
+    color: var(--guide-muted);
+    font-size: .86rem;
+    font-style: normal;
+}
+
+@media screen and (max-width: 760px) {
+    .occugate-guide {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
+    }
+
+    .occugate-guide .guide-sidebar {
+        top: 3.75rem;
+        z-index: 1;
+        max-height: 65dvh;
+    }
+
+    .occugate-guide .guide-menu-toggle {
+        display: block;
+        margin: .65rem;
+    }
+
+    .occugate-guide .guide-sidebar[data-menu-open="false"] nav {
+        display: none;
+    }
+
+    .occugate-guide :is(h2, h3) {
+        scroll-margin-top: 8.5rem;
+    }
+}
+
+@media print {
+    @page {
+        size: A4;
+        margin: 15mm 16mm;
+    }
+
+    body:has(.occugate-guide) :is([data-testid="stHeader"], [data-testid="stSidebar"], [data-testid="stBottom"], [data-testid="stStatusWidget"]) {
+        display: none !important;
+    }
+
+    body:has(.occugate-guide),
+    body:has(.occugate-guide) :is(#root, [data-testid="stApp"], [data-testid="stAppViewContainer"], [data-testid="stMain"], [data-testid="stMainBlockContainer"]) {
+        display: block !important;
+        position: static !important;
+        width: auto !important;
+        max-width: none !important;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        background: #fff !important;
+    }
+
+    body:has(.occugate-guide) [data-testid="stVerticalBlock"]:has(.occugate-guide) {
+        display: block !important;
+    }
+
+    .occugate-guide .guide-sidebar,
+    .occugate-guide .guide-print {
+        display: none !important;
+    }
+
+    .occugate-guide {
+        display: block;
+        margin: 0;
+        padding-block-start: 0;
+        color: #152827;
+    }
+
+    .occugate-guide .guide-article {
+        font-size: 10.5pt;
+        line-height: 1.4;
+    }
+
+    .occugate-guide .guide-header {
+        display: block;
+        margin-bottom: 16pt;
+    }
+
+    .occugate-guide h1 {
+        font-size: 25pt;
+    }
+
+    .occugate-guide h2 {
+        font-size: 16pt;
+        margin-bottom: 7pt;
+    }
+
+    .occugate-guide h3 {
+        font-size: 12pt;
+        margin-top: 9pt;
+        margin-bottom: 4pt;
+    }
+
+    .occugate-guide :is(h1, h2, h3) {
+        break-after: avoid;
+    }
+
+    .occugate-guide :is(p, ol) {
+        margin-bottom: 6pt;
+    }
+
+    .occugate-guide p {
+        orphans: 2;
+        widows: 2;
+    }
+
+    .occugate-guide .guide-section {
+        margin: 0 0 13pt;
+        padding: 0;
+        border: 0;
+    }
+
+    .occugate-guide :is(#read-a-decision, section[aria-labelledby="how-it-works"]) {
+        break-before: page;
+        margin-top: 0;
+    }
+
+    .occugate-guide pre {
+        break-inside: avoid;
+        margin: 5pt 0 7pt;
+    }
+
+    .occugate-guide p:has(> img:only-child) {
+        break-inside: avoid;
+        break-after: avoid;
+        margin: 5pt 0 3pt;
+    }
+
+    .occugate-guide pre {
+        padding: 5pt 7pt;
+    }
+
+    .occugate-guide pre code {
+        font-size: 8.5pt;
+    }
+
+    .occugate-guide p:has(> img:only-child)+p>em:only-child {
+        font-size: 9pt;
+    }
+
+    .occugate-guide img {
+        print-color-adjust: exact;
+    }
+}
