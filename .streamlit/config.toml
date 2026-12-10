@@ -1,0 +1,7 @@
+[theme]
+base = "light"
+primaryColor = "#176A63"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F1F6F5"
+textColor = "#18302F"
+paddingTop = "0"
