@@ -24,6 +24,8 @@ LEGACY_ANCHORS = {
 
 @dataclass
 class _Section:
+    """A guide section with its anchor, token offset, and subsection links."""
+
     anchor: str
     title: str
     start: int
@@ -54,6 +56,7 @@ def _embed_screenshots(tokens: list[Token]) -> None:
 
 
 def _sidebar_link(anchor: str, label: str) -> str:
+    """Link to a guide heading and escape its label after dropping `` (optional)``."""
     return f'<a href="#{anchor}">{escape(label.removesuffix(" (optional)"))}</a>'
 
 
