@@ -8,6 +8,8 @@ Use the **App** tab to open the simulator. The bundled dataset is ready to use w
 
 ## Quick start
 
+Open the hosted app at [occugate.streamlit.app](https://occugate.streamlit.app/).
+
 ### Set up locally
 
 Get the source code from the [Occugate GitHub repository](https://github.com/so-mb/occugate).
