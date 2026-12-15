@@ -10,6 +10,8 @@ Use the **App** tab to open the simulator. The bundled dataset is ready to use w
 
 ### Set up locally
 
+Get the source code from the [Occugate GitHub repository](https://github.com/so-mb/occugate).
+
 Install Python 3.12 or later and open a terminal in the project folder. On macOS or Linux, run the following commands.
 
 ```bash
